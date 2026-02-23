@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bible XML to Markdown Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        input[type="file"] {
+            margin: 10px 0;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #output {
+            white-space: pre-wrap;
+            border: 1px solid #ccc;
+            padding: 10px;
+            height: 400px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Bible XML to Markdown Converter</h1>
+    <p>Upload a Bible XML file to convert it to Markdown format.</p>
+    <input type="file" id="fileInput" accept=".xml">
+    <button onclick="convertFile()">Convert</button>
+    <button id="downloadBtn" onclick="downloadMarkdown()" class="hidden">Download Markdown</button>
+    <h2>Output:</h2>
+    <div id="output"></div>
+
+    <script>
+        let markdownContent = '';
+        let outputFilename = 'bible.md';
+
+        function convertFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('Please select a file first.');
+                return;
+            }
+
+            outputFilename = file.name.substring(0, file.name.lastIndexOf('.')) + '.md';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const xmlText = e.target.result;
+                markdownContent = convertXmlToMd(xmlText);
+                document.getElementById('output').textContent = markdownContent;
+                document.getElementById('downloadBtn').classList.remove('hidden');
+            };
+            reader.readAsText(file);
+        }
+
+        function convertXmlToMd(xmlText) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+            const root = xmlDoc.documentElement;
+
+            let output = '';
+
+            try {
+                if (root.tagName === 'XMLBIBLE') {
+                    output = convertZefaniaFormat(root);
+                } else {
+                    output = convertSimpleFormat(root);
+                }
+            } catch (e) {
+                output = `Error: ${e.message}`;
+            }
+
+            return output;
+        }
+
+        function convertSimpleFormat(root) {
+            let output = '';
+            const books = root.getElementsByTagName('b');
+            for (let book of books) {
+                const bookName = book.getAttribute('n');
+                output += `# ${bookName}\n\n`;
+
+                const chapters = book.getElementsByTagName('c');
+                for (let chapter of chapters) {
+                    const chapterNum = chapter.getAttribute('n');
+                    output += `## Chapter ${chapterNum}\n\n`;
+
+                    const verses = chapter.getElementsByTagName('v');
+                    for (let verse of verses) {
+                        const verseNum = verse.getAttribute('n');
+                        const text = verse.textContent;
+                        if (text) {
+                            output += `${verseNum}. ${text}\n`;
+                        }
+                    }
+                    output += '\n';
+                }
+            }
+            return output;
+        }
+
+        function convertZefaniaFormat(root) {
+            let output = '';
+            const books = root.getElementsByTagName('BIBLEBOOK');
+            for (let book of books) {
+                const bookName = book.getAttribute('bname');
+                output += `# ${bookName}\n\n`;
+
+                const chapters = book.getElementsByTagName('CHAPTER');
+                for (let chapter of chapters) {
+                    const chapterNum = chapter.getAttribute('cnumber');
+                    output += `## Chapter ${chapterNum}\n\n`;
+
+                    const verses = chapter.getElementsByTagName('VERS');
+                    for (let verse of verses) {
+                        const verseNum = verse.getAttribute('vnumber');
+                        const text = verse.textContent;
+                        if (text) {
+                            output += `${verseNum}. ${text}\n`;
+                        }
+                    }
+                    output += '\n';
+                }
+            }
+            return output;
+        }
+
+        function downloadMarkdown() {
+            if (!markdownContent) {
+                alert('No content to download.');
+                return;
+            }
+
+            const blob = new Blob([markdownContent], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = outputFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
