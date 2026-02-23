@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bible XML to Markdown Converter</title>
+    <title>Bible XML (Zefania format) to Markdown Converter</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -43,8 +43,9 @@
     </style>
 </head>
 <body>
-    <h1>Bible XML to Markdown Converter</h1>
+    <h1>Bible XML  (Zefania format) to Markdown Converter</h1>
     <p>Upload a Bible XML file to convert it to Markdown format.</p>
+    <p>Read more on Zefania XML format <a href="https://github.com/biblenerd/Zefania-XML-Preservation">here</a>.</p>
     <input type="file" id="fileInput" accept=".xml">
     <button onclick="convertFile()">Convert</button>
     <button id="downloadBtn" onclick="downloadMarkdown()" class="hidden">Download Markdown</button>
